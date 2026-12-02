@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp Wrapped</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="cards.css">
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<main class="app">
+  <!-- 1. Upload -->
+  <section class="screen active" id="s-upload">
+    <p class="tag-line">private &middot; local &middot; no upload</p>
+    <h1 class="title">Your<br>X<br><span class="hl">Wrapped</span></h1>
+    <p class="sub">Upload your X archive. We count everything right here in your browser. Nothing is uploaded.</p>
+    <label class="drop" id="drop">
+      <span class="drop-title">Drop your X archive .zip</span>
+      <span class="drop-sub">or click to choose it</span>
+      <input type="file" id="file" accept=".zip,.json,.js,.txt" multiple hidden>
+    </label>
+    <p class="how">X: Settings &rarr; Your account &rarr; Download an archive. It's one file for all your posts, likes and DMs. Upload the .zip as-is.</p>
+    <div class="err" id="err"></div>
+  </section>
+
+  <!-- 2. Who are you -->
+  <section class="screen" id="s-setup">
+    <h2 class="title sm">Who are you?</h2>
+    <p class="sub">We guessed your name from the chats. Fix it if we're wrong.</p>
+    <select id="meSelect" class="select"></select>
+    <div class="chatlist" id="chatlist"></div>
+    <button class="btn btn-main" id="buildBtn">Build my wrap &rarr;</button>
+  </section>
+
+  <!-- 3. Slides -->
+  <section class="screen" id="s-slides">
+    <div class="progress" id="progress"></div>
+    <div class="stage" id="stage"></div>
+    <div class="nav">
+      <button class="btn btn-ghost" id="prev">&larr; Back</button>
+      <button class="btn btn-main" id="next">Next &rarr;</button>
+    </div>
+    <p class="hint">Tap the right side to go forward, left to go back.</p>
+  </section>
+</main>
+
+<script src="unzip.js"></script>
+<script src="parser.js"></script>
+<script src="xparser.js"></script>
+<script src="ytparser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
