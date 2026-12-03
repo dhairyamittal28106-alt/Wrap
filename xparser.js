@@ -16,7 +16,10 @@
     for (const it of items) {
       const m = it.text.match(/window\.YTD\.(\w+)\.part\d+\s*=/);
       if (!m) continue;
-      (groups[m[1]] = groups[m[1]] || []).push(...parseYTD(it.text));
+      const group = groups[m[1]] = groups[m[1]] || [];
+      // X archive parts can contain hundreds of thousands of rows. Avoid
+      // spreading them into push(), which hits the engine's argument limit.
+      for (const row of parseYTD(it.text)) group.push(row);
     }
     const acc = (groups.account || [])[0];
     return {
