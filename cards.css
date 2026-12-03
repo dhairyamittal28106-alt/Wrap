@@ -59,6 +59,10 @@
 .stage.x-card-4 .s-kicker{color:#ffb800}
 .stage.x-card-5 .s-big{animation:glitchPop .8s .1s both}
 @keyframes glitchPop{0%{opacity:0;transform:translateX(-12px);text-shadow:5px 0 #ff3366,-5px 0 #3ad1ff}45%{opacity:1;transform:translateX(4px)}100%{opacity:1;transform:none;text-shadow:0 0 24px rgba(198,255,0,.45)}}
+.spotlight>div,.duo-list>div,.quote-box,.big-mix>div,.dual-stat>div,.rank-row,.insights li,.roast-box{color:#fff}
+.spotlight b,.spotlight span,.duo-list p{color:#fff}
+.big-mix b,.dual-stat b{color:var(--acid)}
+.rank-row:first-child{background:var(--acid);color:var(--ink)}
 .eyebrow{font:700 13px ui-monospace,Consolas,monospace;letter-spacing:.16em;color:var(--acid);margin-bottom:4px}
 .big-mix,.dual-stat{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:16px}
 .big-mix>div,.dual-stat>div{min-width:0;text-align:left;padding:14px 12px;background:rgba(0,0,0,.52);border:2px solid rgba(255,255,255,.86);animation:slideIn .55s both;animation-delay:calc(var(--i,0)*.08s)}
