@@ -64,6 +64,7 @@
       words: 0, wordFreq: {}, emojiFreq: {}, hashtags: {}, phrases: {}, hours: new Array(24).fill(0),
       monthly: {}, daily: {}, days: new Set(), lateNight: 0, languages: {}, profanity: 0, topics: {}, sentiment: { positive: 0, neutral: 0, negative: 0 },
       mentioned: {}, replied: {}, reposted: {}, likedByAccount: {}, convCounts: {},
+      interactionsById: {}, identityById: {},
       dmSent: 0, dmReceived: 0, groupConvos: 0,
       likesGiven: (groups.like || []).length,
       followers: groups.follower ? groups.follower.length : null,
@@ -86,6 +87,12 @@
       const repostCount = t.retweet_count !== undefined && t.retweet_count !== null && Number.isFinite(Number(t.retweet_count)) ? Number(t.retweet_count) : null;
       if (likeCount !== null || repostCount !== null) S.engagementAvailable = true;
       const author = (text.match(RT) || [])[1] || (t.retweeted_status && t.retweeted_status.user && t.retweeted_status.user.screen_name) || null;
+      const retweetedUser = t.retweeted_status && t.retweeted_status.user;
+      const repostId = retweetedUser && String(retweetedUser.id_str || retweetedUser.id || '');
+      if (rt && repostId) {
+        S.interactionsById[repostId] = (S.interactionsById[repostId] || 0) + 1;
+        S.identityById[repostId] = { username: retweetedUser.screen_name || author, name: retweetedUser.name || retweetedUser.screen_name || author };
+      }
       const entry = { text, date: validDate ? date : null, year: validDate ? date.getFullYear() : null, rt, reply, quote, likeCount, repostCount, author, id: t.id_str || t.id };
       posts.push(entry);
       if (rt && author) S.reposted[author.toLowerCase()] = (S.reposted[author.toLowerCase()] || 0) + 1;
@@ -122,13 +129,25 @@
       const users = (t.entities && t.entities.user_mentions) || [];
       for (const m of users) if (m.screen_name) {
         const k = m.screen_name.toLowerCase();
+        const id = m.id_str || m.id;
+        if (id) {
+          const idKey = String(id);
+          S.interactionsById[idKey] = (S.interactionsById[idKey] || 0) + 1;
+          S.identityById[idKey] = { username: m.screen_name, name: m.name || m.screen_name };
+        }
         if (!username || k !== username.toLowerCase()) {
-          const p = S.mentioned[k] || (S.mentioned[k] = { username: m.screen_name, name: m.name || m.screen_name, count: 0 }); p.count++;
+          const p = S.mentioned[k] || (S.mentioned[k] = { username: m.screen_name, name: m.name || m.screen_name, id: id ? String(id) : null, count: 0 }); p.count++;
         }
       }
       if (t.in_reply_to_screen_name && (!username || t.in_reply_to_screen_name.toLowerCase() !== username.toLowerCase())) {
         const k = t.in_reply_to_screen_name.toLowerCase();
-        const p = S.replied[k] || (S.replied[k] = { username: t.in_reply_to_screen_name, name: t.in_reply_to_screen_name, count: 0 }); p.count++;
+        const id = t.in_reply_to_user_id_str || t.in_reply_to_user_id;
+        if (id) {
+          const idKey = String(id);
+          S.interactionsById[idKey] = (S.interactionsById[idKey] || 0) + 1;
+          S.identityById[idKey] = { username: t.in_reply_to_screen_name, name: t.in_reply_to_screen_name };
+        }
+        const p = S.replied[k] || (S.replied[k] = { username: t.in_reply_to_screen_name, name: t.in_reply_to_screen_name, id: id ? String(id) : null, count: 0 }); p.count++;
       }
     }
 
@@ -136,7 +155,10 @@
       const like = row.like || row;
       const likedUrl = like.expandedUrl || like.expanded_url || '';
       const likedAccount = like.user?.screen_name || like.author?.screen_name || like.screen_name || like.username || (likedUrl.match(/(?:twitter|x)\.com\/([^/]+)\/status\//i) || [])[1];
-      if (likedAccount) S.likedByAccount[likedAccount] = (S.likedByAccount[likedAccount] || 0) + 1;
+      if (likedAccount) {
+        const key = likedAccount.toLowerCase();
+        S.likedByAccount[key] = (S.likedByAccount[key] || 0) + 1;
+      }
     }
 
     const conversations = [...(groups.direct_messages || []), ...(groups.direct_messages_group || [])];
@@ -145,10 +167,14 @@
       if (!conversation) continue;
       const id = String(conversation.conversationId || '');
       S.convCounts[id] = S.convCounts[id] || 0;
+      const participants = id.split('-');
+      const peerId = participants.length === 2 && accountId && participants.includes(accountId)
+        ? participants.find(participant => participant !== accountId) : null;
       for (const entry of conversation.messages || []) {
         const message = entry.messageCreate;
         if (!message) continue;
         S.convCounts[id]++;
+        if (peerId) S.interactionsById[peerId] = (S.interactionsById[peerId] || 0) + 1;
         if (accountId !== null && String(message.senderId) === accountId) S.dmSent++;
         else S.dmReceived++;
       }
@@ -197,6 +223,26 @@
     S.topReposted = top(S.reposted, 5);
     S.topLikedAccounts = top(S.likedByAccount, 5);
     S.topConvos = top(S.convCounts, 5).map(([id, count]) => ({ label: 'Chat ' + id.slice(-6), count }));
+    const ids = rows => new Set((rows || []).map(row => {
+      const item = row.follower || row.following || row;
+      return item.accountId ? String(item.accountId) : null;
+    }).filter(Boolean));
+    const followers = ids(groups.follower), following = ids(groups.following);
+    const followingNames = {};
+    for (const row of groups.following || []) {
+      const item = row.following || row;
+      if (!item.accountId) continue;
+      const key = String(item.accountId);
+      const linkName = String(item.userLink || item.user_link || '').match(/(?:twitter|x)\.com\/([^/?#]+)/i);
+      followingNames[key] = { username: item.screenName || item.screen_name || (linkName && decodeURIComponent(linkName[1])) || null, name: item.name || null };
+    }
+    S.mutualCount = [...following].filter(id => followers.has(id)).length;
+    S.favoriteMutual = [...following].filter(id => followers.has(id)).map(id => {
+      const names = followingNames[id] || {}, interactionIdentity = S.identityById[id] || {};
+      return { id, username: names.username || interactionIdentity.username || null,
+        name: names.name || interactionIdentity.name || names.username || interactionIdentity.username || null,
+        count: (S.interactionsById[id] || 0) + (S.likedByAccount[(names.username || interactionIdentity.username || '').toLowerCase()] || 0) };
+    }).filter(person => person.username && person.count > 0).sort((a, b) => b.count - a.count)[0] || null;
     S.topInteracted = top(Object.fromEntries([...new Set([...Object.keys(S.mentioned), ...Object.keys(S.replied), ...Object.keys(S.reposted)])]
       .map(k => [k, ((S.mentioned[k] || {}).count || 0) + ((S.replied[k] || {}).count || 0) + (S.reposted[k] || 0)])), 5);
 

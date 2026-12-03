@@ -168,6 +168,7 @@
     }
     currentXStats = S;
     $('poster').hidden = false;
+    $('animatedPoster').hidden = !(HTMLCanvasElement.prototype.captureStream && window.MediaRecorder && typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported('video/webm'));
     const [vTitle, vDesc] = XStats.vibe(S);
     const cards = [];
     const add = (kicker, html) => cards.push({ kicker, html });
@@ -196,8 +197,8 @@
     add(`YOUR YEAR IN X · ${S.year || 'ARCHIVE'}`, `<div class="eyebrow">@${esc(S.username || 'your account')}</div>${stat(yearPosts, `posts in ${S.year || 'dated archive'}`, `<div class="s-sub">${fmt(S.posts)} posts across all dated years. ${esc(vDesc)}</div>`)}`);
     if (S.dmSent || S.dmReceived) {
       add('The DMs you sent', `<div class="dual-stat"><div><b>${fmt(S.dmSent)}</b><span>sent</span></div><div><b>${fmt(S.dmReceived)}</b><span>received</span></div></div><div class="s-sub">${fmt(S.groupConvos)} group conversations in the archive.</div>`);
-      if (S.topConvos.length) add('Top 5 conversations', `<div class="rank">${listRows(S.topConvos.map(c => ({ label: c.label, right: fmt(c.count) + ' msgs' })))}</div><div class="s-sub">X exports often include conversation IDs instead of names.</div>`);
     }
+    if (S.favoriteMutual) add('Favourite mutual', stat(esc(S.favoriteMutual.name), `@${esc(S.favoriteMutual.username)}`, `<div class="s-sub">${fmt(S.favoriteMutual.count)} recorded mentions, replies, reposts, likes, and DM messages. Out of ${fmt(S.mutualCount)} mutual follows.</div>`));
     add('The posting breakdown', `<div class="big-mix"><div><b>${fmt(S.annualReplies)}</b><span>replies</span></div><div><b>${fmt(S.annualReposts)}</b><span>reposts</span></div><div><b>${fmt(S.annualQuotes)}</b><span>quote posts</span></div><div><b>${fmt(Math.max(0, S.annualCount - S.annualReplies - S.annualReposts - S.annualQuotes))}</b><span>other posts</span></div></div><div class="s-sub">Exclusive post types for ${S.year || 'the latest dated year'} in this archive.</div>`);
     add('The professional yapper', stat(fmt(S.words), 'words across all dated posts', `<div class="s-sub">About ${fmt(Math.ceil(S.words / 50000))} 50,000-word novels. The notes app is sweating.</div>`));
     if (S.annualCount) {
@@ -242,7 +243,7 @@
     // Rank optional insights, preserve story order, and always keep the personality reveal.
     const priority = kicker => ({
       'Top 5 main-character posts': 5, 'Your X cinematic universe': 4, 'Rent free': 4,
-      'The DMs you sent': 4, 'Top 5 conversations': 4,
+      'The DMs you sent': 4, 'Favourite mutual': 5,
       'The algorithm noticed': 3, 'Your viral-adjacent era': 3, 'Main character era': 3, 'Account snapshot at export': 3,
       'Internet archaeology': 2, 'The unfiltered cut': 2, 'Multilingual menace': 1
     }[kicker] || 0);
@@ -252,6 +253,7 @@
     selected.push(reveal);
     slides = selected.map((c, i) => ({ ...c, g: GRADS[i % GRADS.length], style: `x-card-${i % 6}` }));
     $('poster').hidden = false;
+    $('animatedPoster').hidden = !(HTMLCanvasElement.prototype.captureStream && window.MediaRecorder && typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported('video/webm'));
     $('progress').innerHTML = slides.map(() => '<i></i>').join('');
     idx = 0;
     show('s-slides');
@@ -262,39 +264,9 @@
     const S = currentXStats;
     if (!S) return;
     const canvas = document.createElement('canvas');
-    canvas.width = 1080; canvas.height = 1350;
+    canvas.width = 1080; canvas.height = 1920;
     const ctx = canvas.getContext('2d');
-    const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
-    bg.addColorStop(0, '#07070a'); bg.addColorStop(.52, '#14222a'); bg.addColorStop(1, '#301050');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1350);
-    ctx.fillStyle = '#c6ff00'; ctx.fillRect(74, 82, 14, 1186);
-    ctx.fillStyle = '#3ad1ff'; ctx.fillRect(88, 82, 918, 8);
-    ctx.textBaseline = 'top';
-    ctx.fillStyle = '#c6ff00'; ctx.font = '700 34px Arial'; ctx.fillText('YOUR YEAR IN X', 128, 130);
-    ctx.fillStyle = '#ffffff'; ctx.font = '900 86px Arial'; ctx.fillText(`@${S.username || 'YOUR ACCOUNT'}`.slice(0, 20), 124, 200);
-    ctx.fillStyle = '#ffffff'; ctx.font = '900 250px Arial'; ctx.fillText(fmt(S.annualCount).slice(0, 7), 118, 340);
-    ctx.fillStyle = '#c6ff00'; ctx.font = '700 42px Arial'; ctx.fillText(`POSTS · ${S.year || 'ARCHIVE YEAR'}`, 132, 600);
-    const stats = [
-      [`${S.annualReplies}`, 'REPLIES'], [`${S.annualDays.size}`, 'ACTIVE DAYS'],
-      [`${S.annualStreak}D`, 'BEST STREAK'], [S.topEmojis[0] ? S.topEmojis[0][0] : '—', 'FAVOURITE EMOJI']
-    ];
-    stats.forEach(([value, label], i) => {
-      const x = 128 + (i % 2) * 450, y = 710 + Math.floor(i / 2) * 145;
-      ctx.fillStyle = i % 2 ? '#3ad1ff' : '#ff9f1c'; ctx.font = '900 58px Arial'; ctx.fillText(String(value), x, y);
-      ctx.fillStyle = '#ffffff'; ctx.font = '700 25px Arial'; ctx.fillText(label, x, y + 70);
-    });
-    const [title] = XStats.vibe(S);
-    ctx.fillStyle = '#c6ff00'; ctx.font = '900 56px Arial'; ctx.fillText(title.toUpperCase().slice(0, 26), 128, 1040);
-    ctx.fillStyle = '#ffffff'; ctx.font = '32px Arial';
-    const roast = XStats.roast(S);
-    const words = roast.split(' '); let line = '', y = 1125;
-    for (const word of words) {
-      const test = line ? `${line} ${word}` : word;
-      if (ctx.measureText(test).width > 850) { ctx.fillText(line, 128, y); y += 44; line = word; }
-      else line = test;
-    }
-    if (line) ctx.fillText(line, 128, y);
-    ctx.fillStyle = 'rgba(255,255,255,.58)'; ctx.font = '22px Arial'; ctx.fillText('Generated locally from your X archive · no global rankings', 128, 1276);
+    drawXPoster(ctx, S, 1, 0);
     canvas.toBlob(blob => {
       if (!blob) return;
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `wrapped-${S.username || 'x'}-${S.year || 'archive'}.png`; a.click();
@@ -302,6 +274,184 @@
     }, 'image/png');
   }
   $('poster').addEventListener('click', downloadXPoster);
+
+  function drawXPoster(ctx, S, progress, elapsed) {
+    const W = 1080, H = 1920;
+    const clamp = x => Math.max(0, Math.min(1, x));
+    const ease = x => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };
+    const reveal = (start, span = .12) => ease((progress - start) / span);
+    const roundRect = (x, y, w, h, r, fill, stroke) => {
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+    };
+    const text = (value, x, y, size, color = '#fff', weight = 700, maxWidth = 900) => {
+      ctx.font = `${weight} ${size}px Arial, sans-serif`; ctx.fillStyle = color;
+      const str = String(value ?? '');
+      const width = ctx.measureText(str).width;
+      ctx.fillText(str, x, y, Math.min(maxWidth, Math.max(1, width)));
+    };
+    const wrapped = (value, x, y, width, size, color = '#fff', maxLines = 2) => {
+      ctx.font = `600 ${size}px Arial, sans-serif`; ctx.fillStyle = color;
+      const words = String(value || '').split(/\s+/); let line = '', lineNo = 0;
+      for (const word of words) {
+        const next = line ? `${line} ${word}` : word;
+        if (ctx.measureText(next).width > width && line) {
+          ctx.fillText(line, x, y + lineNo * (size + 9)); line = word; lineNo++;
+          if (lineNo >= maxLines) { line = ''; break; }
+        } else line = next;
+      }
+      if (line && lineNo < maxLines) ctx.fillText(line, x, y + lineNo * (size + 9));
+    };
+
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    const bg = ctx.createLinearGradient(0, 0, W * .85, H);
+    bg.addColorStop(0, '#06070b'); bg.addColorStop(.48, '#101f29'); bg.addColorStop(1, '#291044');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    const glow = (x, y, radius, color, alpha) => {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      g.addColorStop(0, color.replace('ALPHA', String(alpha))); g.addColorStop(1, color.replace('ALPHA', '0'));
+      ctx.fillStyle = g; ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    };
+    glow(900 + Math.sin(elapsed * 1.1) * 100, 470, 520, 'rgba(58,209,255,ALPHA)', .25);
+    glow(210, 1400 + Math.cos(elapsed * .8) * 90, 500, 'rgba(198,255,0,ALPHA)', .14);
+    ctx.fillStyle = '#c6ff00'; ctx.fillRect(40, 44, 14, H - 88);
+    ctx.fillStyle = '#3ad1ff'; ctx.fillRect(54, 44, 930 * progress, 8);
+    ctx.textBaseline = 'top';
+    const offset = (1 - reveal(.01)) * 34;
+    ctx.globalAlpha = reveal(.01);
+    text('YOUR YEAR IN X', 92, 88 + offset, 28, '#c6ff00', 800);
+    text(`@${S.username || 'YOUR ACCOUNT'}`, 92, 132 + offset, 54, '#fff', 900, 890);
+    text(String(S.year || 'ARCHIVE YEAR'), 92, 202, 22, '#3ad1ff', 800);
+    ctx.globalAlpha = 1;
+
+    const annual = S.year ? S.annualCount : S.posts;
+    const popScale = .94 + reveal(.06, .18) * .06;
+    ctx.save(); ctx.translate(W / 2, 380); ctx.scale(popScale, popScale); ctx.translate(-W / 2, -380);
+    roundRect(78, 258, 920, 280, 32, 'rgba(4,7,10,.74)', 'rgba(255,255,255,.23)');
+    ctx.fillStyle = '#ff9f1c'; ctx.fillRect(78, 258, 12, 280);
+    ctx.globalAlpha = reveal(.05);
+    text(fmt(annual), 122, 300, 190, '#fff', 900, 820);
+    text(`POSTS · ${S.year || 'DATED ARCHIVE'}`, 132, 478, 30, '#c6ff00', 800);
+    ctx.restore(); ctx.globalAlpha = 1;
+
+    const typeStats = [
+      [S.year ? S.annualReplies : S.replies, 'REPLIES', '#ff9f1c'],
+      [S.year ? S.annualReposts : S.reposts, 'REPOSTS', '#3ad1ff'],
+      [S.year ? S.annualQuotes : S.quotes, 'QUOTE POSTS', '#b98cff'],
+      [S.words, 'ALL-TIME WORDS', '#c6ff00']
+    ];
+    typeStats.forEach(([value, label, color], i) => {
+      const x = 80 + i * 235, w = 220, shown = reveal(.16 + i * .035);
+      ctx.globalAlpha = shown;
+      roundRect(x, 570 + (1 - shown) * 28, w, 118, 20, 'rgba(0,0,0,.48)', 'rgba(255,255,255,.18)');
+      text(fmt(value), x + 18, 588 + (1 - shown) * 28, 38, color, 900, w - 32);
+      text(label, x + 18, 646 + (1 - shown) * 28, 15, '#fff', 700, w - 30);
+    });
+    ctx.globalAlpha = 1;
+
+    const stats = [
+      [fmt(S.annualDays.size), 'ACTIVE DAYS'], [`${S.annualStreak}D`, 'BEST STREAK'],
+      [S.annualHours ? hourLabel(S.annualHours.indexOf(Math.max(...S.annualHours))) : '—', 'PEAK HOUR'],
+      [`${Math.round(S.lateShare * 100)}%`, 'MIDNIGHT POSTS']
+    ];
+    stats.forEach(([value, label], i) => {
+      const x = 80 + (i % 2) * 462, y = 714 + Math.floor(i / 2) * 112, shown = reveal(.25 + i * .025);
+      ctx.globalAlpha = shown;
+      roundRect(x, y + (1 - shown) * 22, 445, 96, 18, 'rgba(255,255,255,.075)', 'rgba(255,255,255,.13)');
+      text(value, x + 20, y + 12 + (1 - shown) * 22, 36, i % 2 ? '#3ad1ff' : '#ff9f1c', 900, 395);
+      text(label, x + 22, y + 59 + (1 - shown) * 22, 15, '#fff', 700, 390);
+    });
+    ctx.globalAlpha = 1;
+
+    const months = S.annualMonthlyList || [];
+    if (months.length) {
+      roundRect(80, 955, 920, 235, 22, 'rgba(0,0,0,.42)', 'rgba(255,255,255,.16)');
+      text('YOUR POSTING RHYTHM', 110, 980, 18, '#3ad1ff', 800);
+      const max = Math.max(1, ...months.map(([, n]) => n));
+      const x0 = 112, barW = 48, gap = 22, baseY = 1130;
+      months.forEach(([month, count], i) => {
+        const p = reveal(.34 + Math.min(.4, i * .025));
+        const h = Math.max(7, 102 * count / max * p), x = x0 + i * (barW + gap);
+        roundRect(x, baseY - h, barW, h, 9, i % 3 === 0 ? '#c6ff00' : i % 3 === 1 ? '#3ad1ff' : '#ff9f1c');
+        ctx.globalAlpha = p;
+        const monthName = new Date(Number(month.slice(0, 4)), Number(month.slice(-2)) - 1).toLocaleString(undefined, { month: 'short' }).toUpperCase();
+        text(monthName, x + 1, 1142, 12, '#fff', 700, barW);
+      });
+      ctx.globalAlpha = 1;
+      text('MONTHS · POST COUNT', 752, 980, 13, 'rgba(255,255,255,.58)', 700);
+    }
+
+    roundRect(80, 1210, 920, 205, 24, 'rgba(255,255,255,.07)', 'rgba(255,255,255,.16)');
+    text('YOUR REPEAT BUTTONS', 110, 1236, 18, '#c6ff00', 800);
+    const wordChips = S.topWords.slice(0, 4);
+    wordChips.forEach(([word, count], i) => {
+      const x = 110 + (i % 2) * 370, y = 1284 + Math.floor(i / 2) * 54;
+      ctx.globalAlpha = reveal(.48 + i * .035);
+      roundRect(x, y, 340, 40, 12, i % 2 ? 'rgba(58,209,255,.2)' : 'rgba(198,255,0,.18)', 'rgba(255,255,255,.19)');
+      text(word, x + 12, y + 8, 16, '#fff', 800, 245);
+      text(fmt(count), x + 270, y + 9, 14, i % 2 ? '#3ad1ff' : '#c6ff00', 800, 55);
+    });
+    ctx.globalAlpha = reveal(.55);
+    text(S.topEmojis[0] ? S.topEmojis[0][0] : '', 870, 1283, 76, '#fff', 700, 90);
+    text('FAVOURITE EMOJI', 820, 1370, 12, '#fff', 700, 170);
+    ctx.globalAlpha = 1;
+
+    const bestPost = S.topPosts && S.topPosts[0];
+    const social = S.favoriteMutual ? `${S.favoriteMutual.name} · @${S.favoriteMutual.username}` : 'No identifiable mutual in the available archive data.';
+    roundRect(80, 1435, 920, 172, 24, 'rgba(0,0,0,.48)', 'rgba(255,255,255,.15)');
+    text('YOUR INTERNET CIRCLE', 110, 1460, 17, '#ff9f1c', 800);
+    wrapped(`FAVOURITE MUTUAL  ${social}`, 110, 1500, 850, 24, '#fff', 2);
+    if (bestPost) wrapped(`Top post: ${(bestPost.text || '').replace(/\s+/g, ' ')} · ${fmt(bestPost.score)} likes + reposts`, 110, 1555, 850, 17, 'rgba(255,255,255,.72)', 2);
+
+    const [personality] = XStats.vibe(S);
+    ctx.globalAlpha = reveal(.64);
+    text('YOUR ARCHIVE PERSONALITY', 92, 1640, 18, '#3ad1ff', 800);
+    text(personality.toUpperCase(), 92, 1680, 52, '#c6ff00', 900, 900);
+    roundRect(80, 1750, 920, 112, 20, 'rgba(0,0,0,.46)', '#ff9f1c');
+    wrapped(XStats.roast(S), 108, 1780, 860, 25, '#fff', 2);
+    ctx.globalAlpha = 1;
+
+    const drift = Math.sin(elapsed * 1.5) * 8;
+    ctx.save(); ctx.translate(0, drift);
+    ctx.fillStyle = 'rgba(255,255,255,.58)'; ctx.font = '600 16px Arial';
+    ctx.fillText('MADE FROM YOUR ARCHIVE · PRIVATE · NO GLOBAL RANKINGS', 92, 1884);
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function downloadAnimatedXPoster() {
+    const S = currentXStats;
+    if (!S || !HTMLCanvasElement.prototype.captureStream || !window.MediaRecorder) return;
+    const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1920;
+    const ctx = canvas.getContext('2d');
+    const stream = canvas.captureStream(30);
+    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+    const recorder = new MediaRecorder(stream, { mimeType });
+    const chunks = [];
+    const button = $('animatedPoster');
+    button.disabled = true; button.textContent = 'Recording story…';
+    recorder.ondataavailable = event => { if (event.data && event.data.size) chunks.push(event.data); };
+    recorder.onstop = () => {
+      stream.getTracks().forEach(track => track.stop());
+      button.disabled = false; button.textContent = 'Download animated story';
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `wrapped-${S.username || 'x'}-${S.year || 'archive'}-animated.webm`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    };
+    recorder.onerror = () => { button.disabled = false; button.textContent = 'Download animated story'; stream.getTracks().forEach(track => track.stop()); };
+    const duration = 8000, started = performance.now();
+    recorder.start(250);
+    const frame = now => {
+      const elapsed = (now - started) / 1000, progress = Math.min(1, (now - started) / duration);
+      drawXPoster(ctx, S, progress, elapsed);
+      if (now - started >= duration) recorder.stop();
+      else requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+  $('animatedPoster').addEventListener('click', downloadAnimatedXPoster);
 
   // ---- YouTube Music wrap ----
   function buildYTSlides(items) {
