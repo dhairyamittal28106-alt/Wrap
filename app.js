@@ -35,7 +35,7 @@
         items.push({ name: f.name, text: await f.text() });
       }
     }
-    if (!items.length) { $('err').textContent = 'Please choose an X archive .zip or WhatsApp .txt/.zip files.'; return; }
+    if (!items.length) { $('err').textContent = 'No supported text files were found. Choose a WhatsApp, X, or YouTube Music export ZIP, or a .txt/.json/.js file.'; return; }
     const xItems = items.filter(it => /window\.YTD\./.test(it.text));
     if (xItems.length) { buildXSlides(xItems); return; }
     const ytItems = items.filter(it => /"titleUrl"|"subtitles"/.test(it.text));
