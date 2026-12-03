@@ -177,6 +177,9 @@
       <div class="s-sub">${fmt(S.groupConvos)} group conversations</div>`);
     add('Top 5 conversations', `<div class="rank">${listRows(S.topConvos.map(c => ({ label: c.label, right: fmt(c.count) + ' msgs' }))) || '<div>No DMs found.</div>'}</div>
       <div class="s-sub">X exports don't include names, so chats appear by ID.</div>`);
+    add('Your favorite person', S.favoritePerson
+      ? stat(esc(S.favoritePerson.name), 'your favorite person on X', `<div class="s-sub">@${esc(S.favoritePerson.username)} · mentioned or replied to ${fmt(S.favoritePerson.count)} times</div>`)
+      : stat('No mentions found', 'your archive did not include a favorite person'));
     add('Most used words', `<div class="pill-cloud">${S.topWords.map((w, i) => `<span style="font-size:${22 - i}px" class="cloud-w">${esc(w)}</span>`).join('')}</div>`);
     add('Favourite emojis', `<div class="emoji-row">${S.topEmojis.map(([e], i) => `<span style="animation-delay:${i * 80}ms">${e}</span>`).join('') || '<span>none yet</span>'}</div>`);
     add('Longest post', stat(fmt(S.longest ? S.longest.len : 0), 'characters', `<div class="s-sub">${S.longest ? esc(S.longest.date) : ''}</div>`));

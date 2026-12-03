@@ -34,7 +34,8 @@
     const S = {
       username, tweets: 0, likes: 0, dmSent: 0, dmReceived: 0, groupConvos: 0,
       words: 0, wordFreq: {}, emojiFreq: {}, hours: new Array(24).fill(0),
-      monthly: {}, lateNight: 0, longest: null, days: new Set(), convCounts: {}, convLabel: {}
+      monthly: {}, lateNight: 0, longest: null, days: new Set(), convCounts: {}, convLabel: {},
+      mentionedPeople: {}
     };
 
     function trackTime(d) {
@@ -62,6 +63,23 @@
       S.tweets++;
       const text = t.full_text || '';
       trackText(text);
+      const mentionedInPost = new Map();
+      for (const mention of (t.entities && t.entities.user_mentions) || []) {
+        if (mention.screen_name) mentionedInPost.set(mention.screen_name.toLowerCase(), {
+          username: mention.screen_name,
+          name: mention.name || mention.screen_name
+        });
+      }
+      if (t.in_reply_to_screen_name) {
+        const username = t.in_reply_to_screen_name;
+        mentionedInPost.set(username.toLowerCase(), { username, name: username });
+      }
+      for (const [key, person] of mentionedInPost) {
+        if (username && key === username.toLowerCase()) continue;
+        const saved = S.mentionedPeople[key] || (S.mentionedPeople[key] = { ...person, count: 0 });
+        saved.count++;
+        if (person.name && person.name !== person.username) saved.name = person.name;
+      }
       const d = new Date(t.created_at);
       if (!isNaN(d)) trackTime(d);
       if (!S.longest || text.length > S.longest.len) S.longest = { len: text.length, date: isNaN(d) ? '' : d.toDateString() };
@@ -96,6 +114,7 @@
     // Derived values
     S.topConvos = Object.entries(S.convCounts).sort((a, b) => b[1] - a[1]).slice(0, 5)
       .map(([id, count]) => ({ label: 'Chat ' + id.slice(-6), count }));
+    S.favoritePerson = Object.values(S.mentionedPeople).sort((a, b) => b.count - a.count)[0] || null;
     S.topWords = Object.entries(S.wordFreq).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
     S.topEmojis = Object.entries(S.emojiFreq).sort((a, b) => b[1] - a[1]).slice(0, 8);
     S.busiestHour = S.hours.indexOf(Math.max(...S.hours));
