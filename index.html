@@ -12,17 +12,47 @@
 
 <main class="app">
   <!-- 1. Upload -->
-  <section class="screen active" id="s-upload">
-    <p class="tag-line">private &middot; local &middot; no upload</p>
-    <h1 class="title">Your<br><span class="hl">Wrapped</span></h1>
-    <p class="sub">Upload an export ZIP or chat file. We count everything right here in your browser. Nothing is uploaded.</p>
-    <label class="drop" id="drop">
-      <span class="drop-title">Drop an export .zip or chat file</span>
-      <span class="drop-sub">or click to choose it</span>
-      <input type="file" id="file" accept=".zip,.json,.js,.txt" multiple hidden>
-    </label>
-    <p class="how">Supports WhatsApp chat exports, X archives, and YouTube Music Google Takeout history. Upload the ZIP as-is.</p>
-    <div class="err" id="err"></div>
+  <section class="screen active upload-screen" id="s-upload">
+    <div class="demo-rail demo-left" aria-hidden="true">
+      <div class="demo-track">
+        <div class="demo-stack">
+          <article class="demo-card demo-lime"><span class="demo-label">SAMPLE CARD · ACTIVITY</span><span class="demo-icon">✦</span><strong>5,312</strong><b>POSTS THIS YEAR</b><p>Professional yapper. The timeline got your entire director’s cut.</p></article>
+          <article class="demo-card demo-sky"><span class="demo-label">SAMPLE CARD · STREAK</span><span class="demo-icon">↗</span><strong>42 DAYS</strong><b>NO GHOSTING ARC</b><p>You showed up every day. The app noticed. Your sleep schedule did too.</p></article>
+          <article class="demo-card demo-violet"><span class="demo-label">SAMPLE CARD · PERSONALITY</span><span class="demo-icon">◎</span><strong>THE CHAOS<br>MERCHANT</strong><b>YOUR X ENERGY</b><p>These are demo numbers, ready to become your real stats.</p></article>
+        </div>
+        <div class="demo-stack" aria-hidden="true">
+          <article class="demo-card demo-lime"><span class="demo-label">SAMPLE CARD · ACTIVITY</span><span class="demo-icon">✦</span><strong>5,312</strong><b>POSTS THIS YEAR</b><p>Professional yapper. The timeline got your entire director’s cut.</p></article>
+          <article class="demo-card demo-sky"><span class="demo-label">SAMPLE CARD · STREAK</span><span class="demo-icon">↗</span><strong>42 DAYS</strong><b>NO GHOSTING ARC</b><p>You showed up every day. The app noticed. Your sleep schedule did too.</p></article>
+          <article class="demo-card demo-violet"><span class="demo-label">SAMPLE CARD · PERSONALITY</span><span class="demo-icon">◎</span><strong>THE CHAOS<br>MERCHANT</strong><b>YOUR X ENERGY</b><p>These are demo numbers, ready to become your real stats.</p></article>
+        </div>
+      </div>
+    </div>
+    <div class="upload-center">
+      <p class="tag-line">private &middot; local &middot; no upload</p>
+      <h1 class="title">Your<br><span class="hl">Wrapped</span></h1>
+      <p class="sub">Upload an export ZIP or chat file. We count everything right here in your browser. Nothing is uploaded.</p>
+      <label class="drop" id="drop">
+        <span class="drop-title">Drop an export .zip or chat file</span>
+        <span class="drop-sub">or click to choose it</span>
+        <input type="file" id="file" accept=".zip,.json,.js,.txt" multiple hidden>
+      </label>
+      <p class="how">Supports WhatsApp chat exports, X archives, and YouTube Music Google Takeout history. Upload the ZIP as-is.</p>
+      <div class="err" id="err"></div>
+    </div>
+    <div class="demo-rail demo-right" aria-hidden="true">
+      <div class="demo-track">
+        <div class="demo-stack">
+          <article class="demo-card demo-orange"><span class="demo-label">SAMPLE CARD · ENGAGEMENT</span><span class="demo-icon">♥</span><strong>18.4K</strong><b>LIKES ON ONE POST</b><p>The algorithm looked up from its lunch. Main character moment.</p></article>
+          <article class="demo-card demo-blue"><span class="demo-label">SAMPLE CARD · SOCIAL</span><span class="demo-icon">↗</span><strong>@YOURMUTUAL</strong><b>FAVOURITE MUTUAL</b><p>208 mentions, replies, likes and DMs. Bestie lore unlocked.</p></article>
+          <article class="demo-card demo-pink"><span class="demo-label">SAMPLE CARD · POSTING HOUR</span><span class="demo-icon">☾</span><strong>12:47 AM</strong><b>PEAK POSTING HOUR</b><p>Sleep was an option. You chose one more post.</p></article>
+        </div>
+        <div class="demo-stack" aria-hidden="true">
+          <article class="demo-card demo-orange"><span class="demo-label">SAMPLE CARD · ENGAGEMENT</span><span class="demo-icon">♥</span><strong>18.4K</strong><b>LIKES ON ONE POST</b><p>The algorithm looked up from its lunch. Main character moment.</p></article>
+          <article class="demo-card demo-blue"><span class="demo-label">SAMPLE CARD · SOCIAL</span><span class="demo-icon">↗</span><strong>@YOURMUTUAL</strong><b>FAVOURITE MUTUAL</b><p>208 mentions, replies, likes and DMs. Bestie lore unlocked.</p></article>
+          <article class="demo-card demo-pink"><span class="demo-label">SAMPLE CARD · POSTING HOUR</span><span class="demo-icon">☾</span><strong>12:47 AM</strong><b>PEAK POSTING HOUR</b><p>Sleep was an option. You chose one more post.</p></article>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- 2. Who are you -->
