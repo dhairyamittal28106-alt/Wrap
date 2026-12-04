@@ -1,0 +1,24 @@
+{
+  "name": "wrap",
+  "version": "1.0.0",
+  "description": "Your Wrapped - Private, local WhatsApp, X, and YouTube Music stats analyzer",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "serve": "npx serve ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dhairyamittal28106-alt/Wrap.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/dhairyamittal28106-alt/Wrap/issues"
+  },
+  "homepage": "https://github.com/dhairyamittal28106-alt/Wrap#readme",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
