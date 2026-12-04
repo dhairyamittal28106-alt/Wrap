@@ -1,4 +1,3 @@
-// X archive parser + archive-backed stats. Everything stays in the browser.
 (function (global) {
   const DAY = 86400000;
   const RT = /^RT\s+@([\w]{1,15})/i;
@@ -30,7 +29,6 @@
       const m = it.text.match(/window\.YTD\.(\w+)\.part\d+\s*=/);
       if (!m) continue;
       const group = groups[m[1]] = groups[m[1]] || [];
-      // Do not spread a large archive part into push(): the engine limits args.
       for (const row of parseYTD(it.text)) group.push(row);
     }
     const account = (groups.account || [])[0]?.account || {};

@@ -1,5 +1,3 @@
-// WhatsApp export parser + stats. Runs fully in the browser. Nothing is uploaded.
-// Android: "12/31/23, 10:15 PM - Name: msg"   iOS: "[31/12/2023, 22:15:03] Name: msg"
 (function (global) {
   const LINE = /^\[?(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}),?\s+(\d{1,2}:\d{2}(?::\d{2})?(?:\s?[APap][Mm])?)\]?\s+(?:-\s+)?([^:]+?):\s([\s\S]*)$/;
   const DATE_START = /^\[?\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}/;
@@ -43,7 +41,6 @@
     return { h, min: parseInt(m[2], 10) };
   }
 
-  // Decide day-first or month-first from dates where the first/second number is > 12
   function detectOrder(msgs) {
     let dmy = 0, mdy = 0;
     for (const m of msgs) {
@@ -63,7 +60,6 @@
     return isNaN(dt) ? null : dt;
   }
 
-  // Your name = the sender present in the most chats
   function detectMe(chats) {
     const inChats = {}, counts = {};
     for (const c of chats) {
@@ -108,7 +104,6 @@
           if (!S.activeDays.has(day)) S.activeDays.set(day, ts.toDateString());
         }
 
-        // Response time (1-on-1 chats only, replies within 24h)
         if (ts && prev && prev.ts && prev.sender !== m.sender && !isGroup) {
           const gap = ts - prev.ts;
           if (gap >= 0 && gap <= DAY) {
@@ -150,7 +145,6 @@
       S.perChat.push(row);
     }
 
-    // Derived
     const oneOnOne = S.perChat.filter(r => !r.isGroup);
     S.topContacts = [...oneOnOne].sort((a, b) => b.total - a.total).slice(0, 5)
       .map(r => [r.others[0] || r.name, r.total]);
@@ -168,10 +162,8 @@
     S.stickerShare = S.texts ? (S.sent.sticker + S.sent.gif) / S.texts : 0;
     S.videoCallsOnly = S.videoCalls;
 
-    // Monthly trend (last 12 months with data)
     S.monthlyList = Object.entries(S.monthly).sort((a, b) => a[0].localeCompare(b[0])).slice(-12);
 
-    // Streak of consecutive active days
     const days = [...S.activeDays.keys()].sort((a, b) => a - b);
     let best = 0, run = 0, prevD = null, bestEnd = null;
     for (const d of days) {
@@ -182,7 +174,6 @@
     S.streak = best;
     S.streakEnd = bestEnd !== null ? S.activeDays.get(bestEnd) : null;
 
-    // Responders (need at least 5 replies to rank)
     const rs = Object.entries(S.responders).filter(([, v]) => v.n >= 5)
       .map(([name, v]) => ({ name, avg: v.sum / v.n, n: v.n }))
       .sort((a, b) => a.avg - b.avg);
@@ -200,7 +191,6 @@
     return ['The Quick Texter', 'Short, fast, and straight to the point.'];
   }
 
-  // Rule-based insights from your numbers (no AI service is called)
   function insights(S) {
     const out = [];
     const total = S.mine + S.theirs;

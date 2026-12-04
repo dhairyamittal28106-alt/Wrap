@@ -1,6 +1,3 @@
-// YouTube Music wrap from Google Takeout watch-history.json. Runs fully in the browser.
-// Each entry: { header, title: "Watched <song>", titleUrl, subtitles: [{name: "<artist>"}], time: ISO, products: [...] }
-// Takeout has no song durations, so listening hours are estimates (3.5 min per play).
 (function (global) {
   const DAY = 86400000;
   const EST_MIN_PER_PLAY = 3.5;
@@ -13,7 +10,7 @@
       try {
         const arr = JSON.parse(it.text);
         if (Array.isArray(arr)) entries.push(...arr.filter(e => e && e.time && (e.titleUrl || e.subtitles || e.title)));
-      } catch (e) { /* not a history file */ }
+      } catch (e) {}
     }
     const music = entries.filter(isMusic);
     const list = music.length ? music : entries;

@@ -1,5 +1,3 @@
-// Browser ZIP reader for text data in WhatsApp, X, and YouTube Music exports.
-// Supports stored/deflated ZIP entries and ZIP64 central directories.
 (function (global) {
   async function inflate(bytes) {
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
@@ -12,7 +10,6 @@
     const bytes = new Uint8Array(buffer);
     const dec = new TextDecoder('utf-8');
 
-    // Find the End Of Central Directory record
     let eocd = -1;
     for (let i = buffer.byteLength - 22; i >= Math.max(0, buffer.byteLength - 65557); i--) {
       if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
@@ -21,8 +18,6 @@
 
     let count = view.getUint16(eocd + 10, true);
     let p = view.getUint32(eocd + 16, true);
-    // ZIP64 stores the full entry count and central directory offset in its
-    // locator and end record when the classic fields overflow.
     if (count === 0xffff || p === 0xffffffff) {
       const locator = eocd - 20;
       if (locator < 0 || view.getUint32(locator, true) !== 0x07064b50) {
@@ -70,7 +65,6 @@
 
       if (name.endsWith('/') || name.includes('__MACOSX') || !/\.(txt|js|json|csv|xml)$/i.test(name)) continue;
 
-      // Local file header has its own name/extra lengths
       if (lho + 30 > buffer.byteLength || view.getUint32(lho, true) !== 0x04034b50) continue;
       const lnlen = view.getUint16(lho + 26, true);
       const lxlen = view.getUint16(lho + 28, true);

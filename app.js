@@ -13,7 +13,6 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   }
 
-  // ---- Upload ----
   const drop = $('drop'), file = $('file');
   ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
@@ -46,8 +45,6 @@
       if (msgs.length) chats.push({ name: chatName({ name: it.name }), msgs });
     }
     if (!chats.length) { $('err').textContent = "Couldn't read messages from those files."; return; }
-    // The file name of a one-on-one export is "WhatsApp Chat with <friend>",
-    // so a sender matching that name is the friend, not you.
     const partners = new Set();
     for (const c of chats) {
       const senders = [...new Set(c.msgs.map(m => m.sender))];
@@ -69,7 +66,6 @@
   $('meSelect').addEventListener('change', e => me = e.target.value);
   $('buildBtn').addEventListener('click', buildSlides);
 
-  // ---- Card helpers ----
   const bars = (rows, max) => rows.map((r, i) =>
     `<div class="bar-row" style="animation-delay:${i * 80}ms"><span>${esc(r.label)}</span>
      <div class="bar"><i style="width:${Math.max(4, r.value / max * 100)}%"></i></div><b>${fmt(r.value)}</b></div>`).join('');
@@ -80,7 +76,6 @@
   const stat = (big, label, extra = '') =>
     `<div class="s-big">${big}</div><div class="s-label">${label}</div>${extra}`;
 
-  // ---- Build slides ----
   function buildSlides() {
     const S = WA.computeStats(chats, me);
     const [vTitle, vDesc] = WA.vibe(S);
@@ -93,47 +88,37 @@
     const cards = [];
     const add = (kicker, html) => cards.push({ kicker, html });
 
-    // 1. Totals
     add('Total messages', stat(fmt(total), 'messages in all your chats',
       `<div class="split"><div><b>${fmt(S.mine)}</b><span>you sent (${pct}%)</span></div><div><b>${fmt(S.theirs)}</b><span>received</span></div></div>`));
 
-    // 2. Top 5 contacts
     add('Top 5 most contacted', `<div class="rank">${listRows(S.topContacts.map(([n, c]) => ({ label: n, right: fmt(c) + ' msgs' }))) || '<div>No one-on-one chats found.</div>'}</div>`);
 
-    // 3. Words and emojis
     add('Most used words & emojis',
       `<div class="pill-cloud">${S.topWords.map(([w, c], i) => `<span style="font-size:${26 - i * 2}px" class="cloud-w">${esc(w)}</span>`).join('')}</div>
        <div class="emoji-row">${S.topEmojis.map(([e, c], i) => `<span style="animation-delay:${i * 80}ms">${e}</span>`).join('')}</div>`);
 
-    // 4. Streak
     add('Longest streak', stat(fmt(S.streak), 'days in a row you chatted', `<div class="s-sub">${S.streakEnd ? 'ending ' + esc(S.streakEnd) : ''}</div>`));
 
-    // 5. Most active group
     const g = S.groups[0];
     add('Most active group', g
       ? stat(esc(g.name), `${fmt(g.total)} messages in the group`, `<div class="s-sub">${fmt(g.mine)} from you</div>`)
       : stat('—', 'no group chats found'));
 
-    // 6. Fastest & slowest
     const mins = ms => ms < 3600000 ? Math.round(ms / 60000) + ' min' : (ms / 3600000).toFixed(1) + ' hr';
     add('Response speed', `<div class="split">
         <div><b>${S.fastest ? esc(S.fastest.name) : '—'}</b><span>fastest · ${S.fastest ? mins(S.fastest.avg) : ''}</span></div>
         <div><b>${S.slowest ? esc(S.slowest.name) : '—'}</b><span>slowest · ${S.slowest ? mins(S.slowest.avg) : ''}</span></div></div>`);
 
-    // 7. Favourite hour
     add('Favourite chatting hour', stat(hourLabel(S.busiestHour), 'your peak hour',
       `<div class="s-sub">${S.busiestHour >= 21 || S.busiestHour < 5 ? 'a night person 🌙' : 'a daytime texter ☀️'}</div>`));
 
-    // 8. Monthly trend
     add('Monthly trend', S.monthlyList.length
       ? `<div class="bars">${bars(S.monthlyList.map(([k, v]) => ({ label: k, value: v })), monthMax)}</div>`
       : stat('—', 'no dated messages found'));
 
-    // 9. Late night
     add('Late-night chats', stat(fmt(S.lateNight), 'messages sent between midnight and 5 AM',
       `<div class="s-sub">${Math.round(S.lateShare * 100)}% of everything you sent</div>`));
 
-    // 10. Media & voice
     add('Media & voice notes', `<div class="grid4">
         <div><b>${fmt(S.sent.image)}</b><span>photos</span></div>
         <div><b>${fmt(S.sent.video)}</b><span>videos</span></div>
@@ -141,14 +126,11 @@
         <div><b>${fmt(S.sent.sticker + S.sent.gif)}</b><span>stickers & GIFs</span></div></div>
        <div class="s-sub">${fmt(mediaSent)} media items from you</div>`);
 
-    // 11. Friendship leaderboard
     add('Friendship leaderboard', `<div class="rank">${listRows(S.leaderboard.map(p => ({ label: p.name, right: fmt(p.score) + ' pts' }))) || '<div>Not enough chats yet.</div>'}</div>
        <div class="s-sub">Score = messages + 2 × media</div>`);
 
-    // 12. Insights (rule-based)
     add('AI-style insights', `<ul class="insights">${WA.insights(S).map((t, i) => `<li style="animation-delay:${i * 150}ms">${esc(t)}</li>`).join('')}</ul>`);
 
-    // 13. Vibe
     add('Your vibe', stat(esc(vTitle), '', `<div class="s-sub">${esc(vDesc)}</div>`));
 
     slides = cards.map((c, i) => ({ ...c, g: GRADS[i % GRADS.length] }));
@@ -158,7 +140,6 @@
     render();
   }
 
-  // ---- X (Twitter) wrap ----
   function buildXSlides(items) {
     const S = XStats.compute(items);
     if (!S.posts && !S.likesGiven) {
@@ -240,7 +221,6 @@
     if (S.oldestPost || S.accountCreated) add('Internet archaeology', `<div class="spotlight"><div><small>OLDEST AVAILABLE POST</small><b>${S.oldestPost ? S.oldestPost.date.toLocaleDateString() : '—'}</b><span>${S.oldestPost ? snippet(S.oldestPost) : 'Not available'}</span></div>${S.accountCreated ? `<div><small>X BIRTHDAY · ACCOUNT DATA</small><b>${S.accountCreated.toLocaleDateString()}</b><span>${S.accountAgeDays !== null ? `At least ${fmt(S.accountAgeDays)} days old by the latest dated archive post.` : 'Account creation date from the archive.'}</span></div>` : ''}</div>`);
     add('Personality reveal', `<div class="personality"><small>YOUR ARCHIVE ARCHETYPE</small><b>${esc(vTitle)}</b><p>${esc(vDesc)}</p></div><div class="roast-box">${esc(XStats.roast(S))}</div>`);
 
-    // Rank optional insights, preserve story order, and always keep the personality reveal.
     const priority = kicker => ({
       'Top 5 main-character posts': 5, 'Your X cinematic universe': 4, 'Rent free': 4,
       'The DMs you sent': 4, 'Favourite mutual': 5,
@@ -453,7 +433,6 @@
   }
   $('animatedPoster').addEventListener('click', downloadAnimatedXPoster);
 
-  // ---- YouTube Music wrap ----
   function buildYTSlides(items) {
     const S = YTStats.compute(items);
     if (!S.plays) {

@@ -9,7 +9,6 @@ body{
   background:#0d0d12;color:#fff;overflow-x:hidden;min-height:100vh;
   -webkit-font-smoothing:antialiased;
 }
-/* Liquid blobs */
 .blobs{position:fixed;inset:0;z-index:0;overflow:hidden;filter:blur(60px);opacity:.75}
 .blobs span{position:absolute;border-radius:50%;animation:drift 18s ease-in-out infinite alternate}
 .blobs span:nth-child(2){width:50vmax;height:50vmax;background:var(--sky);bottom:-15vmax;right:-10vmax;animation-delay:-6s}
@@ -25,7 +24,6 @@ body{
 .screen.active{display:flex}
 @keyframes rise{from{opacity:0;transform:translateY(30px) scale(.98);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 
-/* Sample story cards frame the upload panel and scroll in opposite directions. */
 .screen.active.upload-screen{display:grid;max-width:1500px;grid-template-columns:minmax(260px,1fr) minmax(420px,560px) minmax(260px,1fr);align-items:center;gap:clamp(22px,3vw,56px)}
 .upload-center{display:flex;min-width:0;flex-direction:column;align-items:stretch;gap:18px}
 .demo-rail{position:relative;height:min(690px,78vh);min-height:520px;overflow:hidden;mask-image:linear-gradient(transparent,black 9%,black 91%,transparent);-webkit-mask-image:linear-gradient(transparent,black 9%,black 91%,transparent);pointer-events:none}
@@ -58,7 +56,6 @@ body{
 .how{font-size:13px;color:#8d8d9a;font-family:system-ui,Segoe UI,Roboto,sans-serif}
 .err{color:var(--hot);font-weight:700;min-height:1em}
 
-/* Brutalist drop zone with glass */
 .drop{
   display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;
   min-height:180px;border:3px solid #fff;background:var(--glass);
@@ -91,7 +88,6 @@ body{
 .btn-ghost:hover{background:rgba(255,255,255,.1)}
 .btn:disabled{opacity:.3;pointer-events:none}
 
-/* Slides */
 .progress{display:flex;gap:6px}
 .progress i{flex:1;height:6px;background:rgba(255,255,255,.2);overflow:hidden;position:relative}
 .progress i.done::after,.progress i.on::after{content:"";position:absolute;inset:0;background:#fff}
