@@ -24,6 +24,10 @@ body{
 .screen.active{display:flex}
 @keyframes rise{from{opacity:0;transform:translateY(30px) scale(.98);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 
+.home-button{position:fixed;z-index:10;top:22px;left:22px;padding:11px 16px;border:2px solid #fff;background:#0a0a0a;color:#fff;font:800 12px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;box-shadow:5px 5px 0 var(--acid);cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s}
+.home-button:hover{transform:translate(-2px,-2px);background:#202020;box-shadow:7px 7px 0 var(--acid)}
+.home-button:focus-visible{outline:3px solid var(--sky);outline-offset:4px}
+
 .wrap-loader{position:fixed;z-index:20;inset:0;display:grid;place-items:center;padding:24px;background:rgba(5,8,12,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:0;transition:opacity .45s ease;pointer-events:none}
 .wrap-loader[hidden]{display:none}
 .wrap-loader.is-visible{opacity:1;pointer-events:auto}
@@ -146,3 +150,4 @@ body{
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 @media(max-width:1100px){.screen.active.upload-screen{max-width:560px;grid-template-columns:minmax(0,1fr)}.demo-rail{display:none}}
+@media(max-width:600px){.home-button{top:12px;left:12px;padding:9px 12px}}

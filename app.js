@@ -45,8 +45,26 @@
 
   function show(id) {
     hideLoading();
+    $('homeButton').hidden = id === 's-upload';
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   }
+
+  $('homeButton').addEventListener('click', () => {
+    clearTimeout(timer);
+    timer = null;
+    chats = [];
+    me = null;
+    slides = [];
+    idx = 0;
+    currentPoster = null;
+    $('file').value = '';
+    $('meSelect').innerHTML = '';
+    $('chatlist').innerHTML = '';
+    $('poster').hidden = true;
+    $('animatedPoster').hidden = true;
+    $('err').textContent = '';
+    show('s-upload');
+  });
 
   const drop = $('drop'), file = $('file');
   ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
