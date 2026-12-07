@@ -6,8 +6,36 @@
   const chatName = f => f.name.replace(/\.txt$/i, '').replace(/^WhatsApp Chat (with|-) /i, '').trim();
   const SLIDE_MS = 7000;
   const GRADS = ['grad-a', 'grad-b', 'grad-c', 'grad-d', 'grad-e'];
+  const loadingLines = ['Unpacking your archive', 'Finding the main character stats', 'Counting the plot twists', 'Putting your year together'];
 
-  let chats = [], me = null, timer = null, slides = [], idx = 0, currentPoster = null;
+  let chats = [], me = null, timer = null, slides = [], idx = 0, currentPoster = null, loadingTimer = null;
+
+  function showLoading(title = 'YOUR YEAR IS WRAPPING UP') {
+    const panel = $('loading');
+    $('loadingTitle').textContent = title;
+    $('loadingMessage').textContent = `${loadingLines[0]}…`;
+    panel.hidden = false;
+    panel.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => panel.classList.add('is-visible'));
+    let line = 0;
+    clearInterval(loadingTimer);
+    loadingTimer = setInterval(() => {
+      line = (line + 1) % loadingLines.length;
+      $('loadingMessage').textContent = `${loadingLines[line]}…`;
+    }, 1900);
+    return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }
+
+  function hideLoading() {
+    const panel = $('loading');
+    if (panel.hidden) return;
+    clearInterval(loadingTimer);
+    panel.classList.remove('is-visible');
+    panel.setAttribute('aria-hidden', 'true');
+    const finish = () => { if (!panel.classList.contains('is-visible')) panel.hidden = true; };
+    panel.addEventListener('transitionend', finish, { once: true });
+    setTimeout(finish, 500);
+  }
 
   function setPoster(platform, stats) {
     currentPoster = { platform, stats };
@@ -16,6 +44,7 @@
   }
 
   function show(id) {
+    hideLoading();
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   }
 
@@ -27,6 +56,8 @@
 
   async function handleFiles(list) {
     $('err').textContent = '';
+    if (!list || !list.length) return;
+    await showLoading();
     const items = [];
     for (const f of list) {
       if (/\.zip$/i.test(f.name)) {
@@ -40,7 +71,7 @@
         items.push({ name: f.name, text: await f.text() });
       }
     }
-    if (!items.length) { $('err').textContent = 'No supported text files were found. Choose a WhatsApp, X, or YouTube Music export ZIP, or a .txt/.json/.js file.'; return; }
+    if (!items.length) { hideLoading(); $('err').textContent = 'No supported text files were found. Choose a WhatsApp, X, or YouTube Music export ZIP, or a .txt/.json/.js file.'; return; }
     const xItems = items.filter(it => /window\.YTD\./.test(it.text));
     if (xItems.length) { buildXSlides(xItems); return; }
     const ytItems = items.filter(it => /"titleUrl"|"subtitles"/.test(it.text));
@@ -50,7 +81,7 @@
       const msgs = WA.parseChat(it.text);
       if (msgs.length) chats.push({ name: chatName({ name: it.name }), msgs });
     }
-    if (!chats.length) { $('err').textContent = "Couldn't read messages from those files."; return; }
+    if (!chats.length) { hideLoading(); $('err').textContent = "Couldn't read messages from those files."; return; }
     const partners = new Set();
     for (const c of chats) {
       const senders = [...new Set(c.msgs.map(m => m.sender))];
@@ -70,7 +101,10 @@
   }
 
   $('meSelect').addEventListener('change', e => me = e.target.value);
-  $('buildBtn').addEventListener('click', buildSlides);
+  $('buildBtn').addEventListener('click', async () => {
+    await showLoading('YOUR CHATS ARE COMING TOGETHER');
+    buildSlides();
+  });
 
   const bars = (rows, max) => rows.map((r, i) =>
     `<div class="bar-row" style="animation-delay:${i * 80}ms"><span>${esc(r.label)}</span>
